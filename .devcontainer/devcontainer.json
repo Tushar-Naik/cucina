@@ -1,0 +1,94 @@
+// -----------------------------------------------------------------
+// .devcontainer/devcontainer.json
+// Optimized for a Java / Dropwizard service development environment.
+//
+// This file is picked up by DevPod automatically. The image and
+// features defined here override the provider's default image.
+// -----------------------------------------------------------------
+{
+  "name": "dropwizard-dev",
+
+  // Base image: Microsoft's Java dev container with JDK 17
+  "image": "mcr.microsoft.com/devcontainers/java:17-bullseye",
+
+  // VS Code / JetBrains extensions & features
+  "features": {
+    // Docker-in-Docker for local container builds
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // Maven (Dropwizard's default build tool)
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17",
+      "installMaven": "true",
+      "mavenVersion": "3.9.6",
+      "installGradle": "false"
+    },
+    // Node.js — useful for Swagger UI / frontend tooling
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+
+  // Ports to forward: Dropwizard app (8080), admin (8081), debug (5005)
+  "forwardPorts": [8080, 8081, 5005],
+
+  // Port labels for IDE integration
+  "portsAttributes": {
+    "8080": { "label": "Dropwizard App" },
+    "8081": { "label": "Dropwizard Admin" },
+    "5005": { "label": "Java Debug" }
+  },
+
+  // Container environment
+  "containerEnv": {
+    "JAVA_TOOL_OPTIONS": "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005",
+    "MAVEN_OPTS": "-Xmx2g -XX:+UseG1GC"
+  },
+
+  // Lifecycle hooks
+  "postCreateCommand": "mvn dependency:go-offline -B || true",
+  "postStartCommand": "echo '🚀 Dropwizard dev environment ready. Run: mvn compile exec:java'",
+
+  // VS Code specific settings
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vscjava.vscode-maven",
+        "redhat.java",
+        "vscjava.vscode-java-debug",
+        "vscjava.vscode-java-test",
+        "ms-azuretools.vscode-docker",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "java.configuration.runtimes": [
+          {
+            "name": "JavaSE-17",
+            "path": "/usr/local/sdkman/candidates/java/current",
+            "default": true
+          }
+        ],
+        "java.server.launchMode": "Standard",
+        "maven.executable.path": "/usr/local/sdkman/candidates/maven/current/bin/mvn"
+      }
+    },
+    // JetBrains Gateway (IntelliJ) settings
+    "jetbrains": {
+      "plugins": [
+        "org.jetbrains.plugins.gradle",
+        "org.jetbrains.idea.maven",
+        "Docker"
+      ]
+    }
+  },
+
+  // Resource hints for the Drove provider (read by create.sh if no override)
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+
+  // Run as non-root developer user
+  "remoteUser": "vscode"
+}
