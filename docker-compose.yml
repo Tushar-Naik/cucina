@@ -1,0 +1,22 @@
+version: "3.8"
+
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: cucina-mariadb
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - ./docker/initdb:/docker-entrypoint-initdb.d
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mariadb_data:
