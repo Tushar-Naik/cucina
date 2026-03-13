@@ -13,10 +13,20 @@ services:
       - mariadb_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      start_period: 10s
-      interval: 5s
+      start_period: 30s
+      interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  cucina:
+    build: .
+    container_name: cucina-app
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    depends_on:
+      mariadb:
+        condition: service_healthy
 
 volumes:
   mariadb_data:

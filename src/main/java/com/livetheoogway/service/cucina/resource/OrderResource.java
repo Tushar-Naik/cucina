@@ -1,8 +1,8 @@
 package com.livetheoogway.service.cucina.resource;
 
+import com.livetheoogway.service.cucina.db.InMemoryOrderDao;
 import com.livetheoogway.service.cucina.dto.CreateOrderRequest;
 import com.livetheoogway.service.cucina.entity.Order;
-import io.appform.dropwizard.sharding.dao.LookupDao;
 import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -11,12 +11,9 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
-import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 
 import java.util.Date;
-import java.util.Optional;
 import java.util.UUID;
 
 @Path("/orders")
@@ -24,9 +21,9 @@ import java.util.UUID;
 @Consumes(MediaType.APPLICATION_JSON)
 public class OrderResource {
 
-    private final LookupDao<Order> orderDao;
+    private final InMemoryOrderDao orderDao;
 
-    public OrderResource(final LookupDao<Order> orderDao) {
+    public OrderResource(final InMemoryOrderDao orderDao) {
         this.orderDao = orderDao;
     }
 
@@ -39,29 +36,14 @@ public class OrderResource {
                 .quantity(request.getQuantity())
                 .createdAt(new Date())
                 .build();
-        try {
-            final Optional<Order> saved = orderDao.save(order);
-            return saved.orElseThrow(() -> new WebApplicationException("Failed to save order",
-                                                                       Response.Status.INTERNAL_SERVER_ERROR));
-        } catch (WebApplicationException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new WebApplicationException("Error creating order: " + e.getMessage(),
-                                              Response.Status.INTERNAL_SERVER_ERROR);
-        }
+        return orderDao.save(order)
+                .orElseThrow(() -> new RuntimeException("Failed to save order"));
     }
 
     @GET
     @Path("/{orderId}")
     public Order getOrder(@PathParam("orderId") final String orderId) {
-        try {
-            final Optional<Order> order = orderDao.get(orderId);
-            return order.orElseThrow(() -> new NotFoundException("Order not found: " + orderId));
-        } catch (NotFoundException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new WebApplicationException("Error retrieving order: " + e.getMessage(),
-                                              Response.Status.INTERNAL_SERVER_ERROR);
-        }
+        return orderDao.get(orderId)
+                .orElseThrow(() -> new NotFoundException("Order not found: " + orderId));
     }
 }
