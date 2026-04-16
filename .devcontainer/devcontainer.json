@@ -41,7 +41,7 @@
   // Container environment
   "containerEnv": {
     "JAVA_TOOL_OPTIONS": "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005",
-    "MAVEN_OPTS": "-Xmx2g -XX:+UseG1GC"
+    "MAVEN_OPTS": "-Xmx1g -XX:+UseG1GC"
   },
 
   // Lifecycle hooks
@@ -84,9 +84,9 @@
 
   // Resource hints for the Drove provider (read by create.sh if no override)
   "hostRequirements": {
-    "cpus": 4,
-    "memory": "8gb",
-    "storage": "32gb"
+    "cpus": 1,
+    "memory": "2gb",
+    "storage": "2gb"
   },
 
   // Run as non-root developer user
